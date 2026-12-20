@@ -1,0 +1,10 @@
+out/
+cache/
+broadcast/
+node_modules/
+.env
+.env.*
+.DS_Store
+
+.ui-not-ai/
+ai-docs/

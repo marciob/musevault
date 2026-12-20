@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  foundry-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Build contracts
+        run: forge build --sizes
+      - name: Run local Foundry test suites
+        run: forge test --no-match-contract BaseMainnetForkTest -vv
+
+  halmos-formal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Run Halmos symbolic verification (6 core invariants)
+        run: uvx halmos --contract MuseVaultFormalTest --solver-timeout-assertion 30000
+
+  erc7730-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Verify ERC-7730 ABI freshness and descriptor coverage
+        run: |
+          forge inspect MuseVault abi --json > /tmp/MuseVault.abi.json
+          diff -u erc7730/MuseVault.abi.json /tmp/MuseVault.abi.json
+          node -e '
+            const fs = require("fs");
+            const abi = JSON.parse(fs.readFileSync("erc7730/MuseVault.abi.json", "utf8"));
+            const desc = JSON.parse(fs.readFileSync("erc7730/calldata-MuseVault.json", "utf8"));
+            const fns = new Map();
+            for (const item of abi) {
+              if (item.type === "function" && item.stateMutability !== "view" && item.stateMutability !== "pure") {
+                const sig = `${item.name}(${item.inputs.map(i => i.type).join(",")})`;
+                fns.set(sig, item.inputs.map(i => i.name));
+              }
+            }
+            for (const sig of fns.keys()) {
+              if (!desc.display.formats[sig]) throw new Error("Missing format for " + sig);
+            }
+            for (const [sig, fmt] of Object.entries(desc.display.formats)) {
+              const inputs = fns.get(sig);
+              if (!inputs) throw new Error("Unknown ABI signature: " + sig);
+              for (const field of fmt.fields) {
+                if (!inputs.includes(field.path)) throw new Error(`Invalid field path ${field.path} in ${sig}`);
+              }
+            }
+            console.log(`Validated ${fns.size} MuseVault functions in ERC-7730 descriptor.`);
+          '
+
+  static-ui-reproducibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deterministic static UI SHA-256 manifest
+        run: node ui/build-manifest.mjs --check

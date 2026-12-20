@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>MuseVault Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <h1>MuseVault</h1>
+        <span id="vault-tag" class="vault-tag">No vault loaded · Base 8453</span>
+      </div>
+      <div class="conn-controls">
+        <button id="rpc-toggle" class="conn-btn" type="button">
+          <span id="rpc-dot" class="dot off" aria-hidden="true"></span>
+          <span id="rpc-label">mainnet.base.org</span>
+        </button>
+        <button id="wallet-btn" class="conn-btn primary-outline" type="button">Connect Wallet</button>
+      </div>
+    </header>
+
+    <section id="config-bar" class="config-bar" aria-label="Vault and RPC configuration" hidden>
+      <div class="field">
+        <label for="vault-input">MuseVault address (Base Mainnet)</label>
+        <input id="vault-input" type="text" placeholder="0x..." />
+      </div>
+      <div class="field">
+        <label for="rpc-input">Base RPC URL</label>
+        <input id="rpc-input" type="text" value="https://mainnet.base.org" />
+      </div>
+      <button id="load-vault-btn" class="primary-btn" type="button">Load Vault</button>
+    </section>
+
+    <div id="banner" class="banner" role="alert" hidden>
+      <span id="banner-text"></span>
+      <button id="banner-retry" class="conn-btn" type="button" hidden>Retry</button>
+    </div>
+
+    <section class="status-strip" aria-label="Vault status and emergency brake">
+      <div class="bucket-readout">
+        <div class="status-row">
+          <span id="status-chip" class="status-chip muted">Disconnected</span>
+          <span id="timelock-meta" class="timelock-meta"></span>
+        </div>
+        <div class="bucket-figure">
+          <span id="bucket-main" class="bucket-main">No vault selected</span>
+          <span id="bucket-cap" class="bucket-cap"></span>
+        </div>
+        <div class="bucket-track" aria-hidden="true">
+          <div id="bucket-fill" class="bucket-fill" style="width: 0%"></div>
+        </div>
+        <div id="bucket-sub" class="bucket-sub">Enter a MuseVault address and Base RPC to inspect onchain state.</div>
+      </div>
+
+      <div class="breaker-box">
+        <div class="breaker-meta">
+          <strong id="breaker-state">Guardian unknown</strong>
+          One-shot emergency stop
+        </div>
+        <button id="freeze-btn" class="freeze-btn" type="button" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.5l5.5 2.4v4.2c0 3.3-2.3 5.5-5.5 6.4-3.2-.9-5.5-3.1-5.5-6.4V3.9L8 1.5z" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          Emergency Freeze
+        </button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="panel" aria-label="Governance action">
+        <h2 class="section-title">Governance & Recovery</h2>
+        <div class="field-group">
+          <div class="field">
+            <div class="field-head"><label>Operation</label></div>
+            <div id="op-dropdown"></div>
+          </div>
+          <div id="dynamic-fields" class="field-group"></div>
+          <div class="actions-row">
+            <button id="submit-btn" class="primary-btn" type="button" disabled>Queue Withdrawal</button>
+            <button id="copy-calldata-btn" class="text-action" type="button">Copy Safe calldata</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="receipt" aria-label="ERC-7730 Clear Signing Preview">
+        <div class="receipt-bezel">
+          <span>ERC-7730 CLEAR SIGNING</span>
+          <span>BASE 8453</span>
+        </div>
+        <div class="receipt-body">
+          <div id="preview-intent" class="intent-line">Queue ERC-20 withdrawal from vault</div>
+          <div id="preview-kv" class="kv-list"></div>
+          <div id="preview-timelock" class="timelock-note"></div>
+          <details class="raw-toggle">
+            <summary>Inspect raw calldata</summary>
+            <div id="preview-calldata" class="calldata-box"></div>
+          </details>
+        </div>
+      </aside>
+    </main>
+
+    <section id="invariants-section" class="invariants" aria-label="Onchain vault roles" hidden>
+      <h2 class="section-title">Onchain Roles</h2>
+      <div class="inv-grid">
+        <div class="inv-row"><span>Owner</span><span id="inv-owner"></span></div>
+        <div class="inv-row"><span>Agent Pocket</span><span id="inv-pocket"></span></div>
+        <div class="inv-row"><span>Guardian</span><span id="inv-guardian"></span></div>
+        <div class="inv-row"><span>Budget Token</span><span id="inv-token"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="freeze-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="freeze-title" hidden>
+    <div class="modal">
+      <h2 id="freeze-title">Freeze this MuseVault?</h2>
+      <div id="freeze-target" class="mono-target"></div>
+      <p>This zeros the refill bucket, wipes all queued governance actions, and permanently disarms the guardian one-shot fuse until the owner unfreezes.</p>
+      <div class="modal-actions">
+        <button id="freeze-cancel" class="conn-btn" type="button">Cancel</button>
+        <button id="freeze-confirm" class="danger-confirm-btn" type="button">Freeze vault now</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

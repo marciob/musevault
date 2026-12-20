@@ -1,0 +1,496 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LedgerHQ/clear-signing-erc7730-registry/master/specs/erc7730-v1.schema.json",
+  "context": {
+    "$id": "MuseVault",
+    "contract": {
+      "abi": "./MuseVault.abi.json",
+      "deployments": []
+    }
+  },
+  "metadata": {
+    "owner": "MuseVault",
+    "info": {
+      "legalName": "MuseVault",
+      "url": "https://github.com/marciob/musevault"
+    }
+  },
+  "display": {
+    "formats": {
+      "refill(uint256)": {
+        "intent": "Refill agent pocket from vault",
+        "fields": [
+          {
+            "path": "amount",
+            "label": "Amount (token base units)",
+            "format": "raw"
+          }
+        ],
+        "required": ["amount"]
+      },
+      "emergencyFreeze()": {
+        "intent": "EMERGENCY FREEZE vault, zero bucket, wipe queue",
+        "fields": [],
+        "required": []
+      },
+      "reduceLimits(uint128,uint128)": {
+        "intent": "Reduce vault budget limits",
+        "fields": [
+          {
+            "path": "newCapacity",
+            "label": "New burst capacity (base units)",
+            "format": "raw"
+          },
+          {
+            "path": "newRatePerSec",
+            "label": "New refill rate / sec (scaled 1e12)",
+            "format": "raw"
+          }
+        ],
+        "required": ["newCapacity", "newRatePerSec"]
+      },
+      "cancelAction(bytes32)": {
+        "intent": "Cancel queued governance action",
+        "fields": [
+          {
+            "path": "actionId",
+            "label": "Action ID",
+            "format": "raw"
+          }
+        ],
+        "required": ["actionId"]
+      },
+      "queueWithdrawERC20(address,address,uint256,bytes32)": {
+        "intent": "Queue ERC-20 withdrawal from vault",
+        "fields": [
+          {
+            "path": "to",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "erc20"
+            }
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["to", "amount", "salt"]
+      },
+      "executeWithdrawERC20(address,address,uint256,bytes32)": {
+        "intent": "Execute queued ERC-20 withdrawal",
+        "fields": [
+          {
+            "path": "to",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "erc20"
+            }
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["to", "amount", "salt"]
+      },
+      "queueWithdrawETH(address,uint256,bytes32)": {
+        "intent": "Queue ETH withdrawal from vault",
+        "fields": [
+          {
+            "path": "to",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "amount"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["to", "amount", "salt"]
+      },
+      "executeWithdrawETH(address,uint256,bytes32)": {
+        "intent": "Execute queued ETH withdrawal",
+        "fields": [
+          {
+            "path": "to",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "amount"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["to", "amount", "salt"]
+      },
+      "queueSetOwner(address,bytes32)": {
+        "intent": "Queue vault ownership transfer",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newOwner", "salt"]
+      },
+      "executeSetOwner(address,bytes32)": {
+        "intent": "Execute vault ownership transfer",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newOwner", "salt"]
+      },
+      "queueSetGuardian(address,bool,bytes32)": {
+        "intent": "Queue guardian update",
+        "fields": [
+          {
+            "path": "newGuardian",
+            "label": "New guardian",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "armed",
+            "label": "Arm one-shot fuse",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newGuardian", "armed", "salt"]
+      },
+      "executeSetGuardian(address,bool,bytes32)": {
+        "intent": "Execute guardian update",
+        "fields": [
+          {
+            "path": "newGuardian",
+            "label": "New guardian",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"]
+            }
+          },
+          {
+            "path": "armed",
+            "label": "Arm one-shot fuse",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newGuardian", "armed", "salt"]
+      },
+      "queueSetPocket(address,bytes32)": {
+        "intent": "Queue agent pocket rotation",
+        "fields": [
+          {
+            "path": "newPocket",
+            "label": "New agent pocket",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet"]
+            }
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newPocket", "salt"]
+      },
+      "executeSetPocket(address,bytes32)": {
+        "intent": "Execute agent pocket rotation",
+        "fields": [
+          {
+            "path": "newPocket",
+            "label": "New agent pocket",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet"]
+            }
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newPocket", "salt"]
+      },
+      "queueSetLimits(uint128,uint128,bytes32)": {
+        "intent": "Queue vault budget limit update",
+        "fields": [
+          {
+            "path": "newCapacity",
+            "label": "New burst capacity (base units)",
+            "format": "raw"
+          },
+          {
+            "path": "newRatePerSec",
+            "label": "New refill rate / sec (scaled 1e12)",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newCapacity", "newRatePerSec", "salt"]
+      },
+      "executeSetLimits(uint128,uint128,bytes32)": {
+        "intent": "Execute vault budget limit update",
+        "fields": [
+          {
+            "path": "newCapacity",
+            "label": "New burst capacity (base units)",
+            "format": "raw"
+          },
+          {
+            "path": "newRatePerSec",
+            "label": "New refill rate / sec (scaled 1e12)",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newCapacity", "newRatePerSec", "salt"]
+      },
+      "queueSetDelay(uint48,bytes32)": {
+        "intent": "Queue timelock delay update",
+        "fields": [
+          {
+            "path": "newDelay",
+            "label": "New timelock delay",
+            "format": "duration"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newDelay", "salt"]
+      },
+      "executeSetDelay(uint48,bytes32)": {
+        "intent": "Execute timelock delay update",
+        "fields": [
+          {
+            "path": "newDelay",
+            "label": "New timelock delay",
+            "format": "duration"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newDelay", "salt"]
+      },
+      "queueLockMinDelay(uint48,bytes32)": {
+        "intent": "Queue permanent minimum timelock ratchet",
+        "fields": [
+          {
+            "path": "newMinDelay",
+            "label": "New minimum delay (irreversible)",
+            "format": "duration"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newMinDelay", "salt"]
+      },
+      "executeLockMinDelay(uint48,bytes32)": {
+        "intent": "Execute permanent minimum timelock ratchet",
+        "fields": [
+          {
+            "path": "newMinDelay",
+            "label": "New minimum delay (irreversible)",
+            "format": "duration"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["newMinDelay", "salt"]
+      },
+      "queueUnfreeze(bool,bool,bytes32)": {
+        "intent": "Queue vault unfreeze",
+        "fields": [
+          {
+            "path": "rearmGuardian",
+            "label": "Re-arm guardian fuse",
+            "format": "raw"
+          },
+          {
+            "path": "allowSamePocket",
+            "label": "Allow unrotated pocket",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["rearmGuardian", "allowSamePocket", "salt"]
+      },
+      "executeUnfreeze(bool,bool,bytes32)": {
+        "intent": "Execute vault unfreeze",
+        "fields": [
+          {
+            "path": "rearmGuardian",
+            "label": "Re-arm guardian fuse",
+            "format": "raw"
+          },
+          {
+            "path": "allowSamePocket",
+            "label": "Allow unrotated pocket",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["rearmGuardian", "allowSamePocket", "salt"]
+      },
+      "queueExec(address,uint256,bytes,bytes32)": {
+        "intent": "Queue arbitrary CALL from vault (NFT / recovery escape hatch)",
+        "fields": [
+          {
+            "path": "to",
+            "label": "Target contract",
+            "format": "addressName",
+            "params": {
+              "types": ["contract", "eoa", "wallet"]
+            }
+          },
+          {
+            "path": "value",
+            "label": "ETH value",
+            "format": "amount"
+          },
+          {
+            "path": "data",
+            "label": "Calldata",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["to", "value", "data", "salt"]
+      },
+      "executeExec(address,uint256,bytes,bytes32)": {
+        "intent": "Execute queued arbitrary CALL from vault",
+        "fields": [
+          {
+            "path": "to",
+            "label": "Target contract",
+            "format": "addressName",
+            "params": {
+              "types": ["contract", "eoa", "wallet"]
+            }
+          },
+          {
+            "path": "value",
+            "label": "ETH value",
+            "format": "amount"
+          },
+          {
+            "path": "data",
+            "label": "Calldata",
+            "format": "raw"
+          },
+          {
+            "path": "salt",
+            "label": "Action salt",
+            "format": "raw"
+          }
+        ],
+        "required": ["to", "value", "data", "salt"]
+      }
+    }
+  }
+}
