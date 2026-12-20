@@ -1,6 +1,6 @@
 # MuseVault
 
-MuseVault is an open-source, immutable smart-contract vault for AI agents. It limits how much money a compromised agent can spend onchain, while the human owner keeps full control behind a timelock.
+Let Muse hold and spend onchain assets safely. MuseVault is an open-source, immutable smart-contract vault (~360 LOC) that holds tokens and NFTs, funds Muse through a continuous spending limit, and keeps full control with the human owner behind a timelock and kill switch.
 
 ![MuseVault Architecture](assets/musevault-architecture.png)
 
